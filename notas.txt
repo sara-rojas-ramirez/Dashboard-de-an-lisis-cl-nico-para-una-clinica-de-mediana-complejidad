@@ -1,0 +1,14 @@
+Generador de datos con Python para la operación diaria de Red Medica entre enero de 2023 y noviembre de 2026.
+
+1- Crear primero las personas (usuarios y pacientes)
+2- Crear el calendario de consultas
+3- Crear todo lo relacionado a lo clinico y la auditoria
+
+
+
+Estructura del proyecto.
+
+1- Configuración centralizada: Es el archivo config.py
+2- Pipeline de generación: Dentro estan todos los archivos de src
+3- Persistencia y control: carga.py y validar.py
+

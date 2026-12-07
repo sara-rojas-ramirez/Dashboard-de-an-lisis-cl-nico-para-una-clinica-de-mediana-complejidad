@@ -1,0 +1,1 @@
+# Logica que se encarga de comprobar coherencia entre los datos
