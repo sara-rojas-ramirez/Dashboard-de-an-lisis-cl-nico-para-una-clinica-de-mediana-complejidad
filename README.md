@@ -1,5 +1,7 @@
 # Generador de datos – Red Médica
 
+# Estado: En construcción.
+
 Genera datos sintéticos (pacientes, consultas, historias clínicas y auditoría) en PostgreSQL
 para el dashboard interactivo de Red Médica.
 
