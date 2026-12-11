@@ -1,44 +1,84 @@
-# Parametros: Periodo, volumenes, municipios y factores de dengue, rangos de edad, cronicos, estacionalidad, horarios y mapeo de medicamentos.
+# Parametros: Periodo, volumenes, personal, municipios y factores de dengue, rangos de edad, cronicos,
+# estacionalidad, horarios, clinica, medicamentos y auditoria.
+# Convencion: lo marcado como "SUPUESTO" no esta en los documentos del proyecto y es una decision de diseño.
 
-
-import os # Importa modulo operating system para leer variables de entorno y navegar entre carpetas y archivos
-from datetime import date # Importa unicamente date desde el modulo de fechas datetime para obtener la fecha actual y manipular dias, meses y años
-from dotenv import load_dotenv # Importa la funcion de load_dotenv, su funcion es facilitar la lectura de .env 
+import os  # Variables de entorno y rutas
+from datetime import date  # Fechas del periodo
+from pathlib import Path  # Rutas del proyecto
+from dotenv import load_dotenv  # Lectura de .env
 
 load_dotenv()
 
+# Rutas del proyecto
+BASE_DIR = Path(__file__).resolve().parent.parent
+CATALOGOS_DIR = BASE_DIR / "catalogos"
+SQL_DIR = BASE_DIR / "sql"
 
-# Conexion y parametros generales 
+
+# 1. Conexion y parametros generales
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
-    "port": os.getenv("DB_PORT", "5432"),
+    "port": int(os.getenv("DB_PORT", "5432")),
     "dbname": os.getenv("DB_NAME", "red_medica"),
     "user": os.getenv("DB_USER", "postgres"),
     "password": os.getenv("DB_PASSWORD", ""),
 }
 
-
-# 1. Configuracion de la generacion de datos
-SEED = 42 
-FECHA_INICIO = date(2023,1,1)
-FECHA_FIN = date(2026,11,30)
+# VDefinir el numero entero que uutilizara la semilla aleatoria
+SEED = 42
+FECHA_INICIO = date(2023, 1, 1)
+FECHA_FIN = date(2026, 11, 30) 
 
 # Volumen de datos a generar
 TOTAL_PACIENTES = 32000
 TOTAL_AUDITORIA_OBJETIVO = 500000
 
-# Probabilidades 
-PROB_RECETA_CONSULTA = 0.75
+# Probabilidades
+PROB_RECETA_CONSULTA = 0.75  
 PROB_DATO_VITAL_FALTANTE = 0.03
 
 
+# 2. Personal del sistema (tabla usuario: 17 filas = 14 médicos + 3 administradores)
+# -- Médicos: 6 activos al inicio de 2023; se contratan 8 y se retiran 4 -> 10 activos al corte.
+MEDICOS_INICIALES = 6
+MEDICOS_POR_ANIO = {
+    2023: {"altas": 1, "bajas": 1, "activos_cierre": 6, "consultas_dia": 120},
+    2024: {"altas": 3, "bajas": 1, "activos_cierre": 8, "consultas_dia": 150},
+    2025: {"altas": 2, "bajas": 1, "activos_cierre": 9, "consultas_dia": 180},
+    2026: {"altas": 2, "bajas": 1, "activos_cierre": 10, "consultas_dia": 210},  # hasta noviembre
+}
+TOTAL_MEDICOS = 14
+TOTAL_ADMINISTRADORES = 3
 
-# 2. Datos geograficos y efectos del dengue
-# -- Municipios: Incluye departamento, % pacientes, altitud, nivel_riesgo, factor_dengue
-# Con respecto a % pacientes: Valle del cauca tiene el 60%, risaralda el 28%, quindio el 6% y caldas el 6%
+# Perfiles diferenciados (los demás médicos usan "estandar")
+PERFILES_MEDICO = {
+    "rapido": {"cantidad": 1, "minutos_prom": 15},
+    "lento": {"cantidad": 1, "minutos_prom": 28},
+    "medio_tiempo": {"cantidad": 1, "consultas_dia": 10},
+    "estandar": {"consultas_dia": (20, 23), "minutos": (20, 25)},
+}
 
-# El nivel de riesgo de cada municipio depende de la altitud de su cabecera.
-# Hasta 1.100m (alto 1.0), 1.101 - 1.600 (medio 0.5), 1.600 en adelante (bajo 0.15)
+# -- Administradores: 1 activo todo el periodo, 1 se retira a mediados de 2025 y 1 ingresa a mediados de 2025
+FECHA_RETIRO_ADMIN = date(2025, 6, 30)   # CONFIRMADO
+FECHA_INGRESO_ADMIN = date(2025, 7, 1)   # CONFIRMADO
+
+# -- Resultado esperado del indicador de usuarios activos/inactivos al corte
+USUARIOS_ESPERADOS = {"total": 17, "activos": 11, "inactivos": 6}
+USUARIOS_RETIRADOS = {"medicos": 4, "administradores": 1}  # estado = false
+MEDICOS_EN_LICENCIA = 1          # estado = true pero sin inicio de sesión reciente
+DIAS_SIN_LOGIN_INACTIVIDAD = 30
+
+# -- Asignaciones medico_paciente (~35.000 asignaciones para ~32.000 pacientes por reasignaciones)
+ASIGNACIONES_OBJETIVO = 35000
+
+DOMINIO_CORREO = "redmedica.example"
+PREFIJO_REGISTRO_PROFESIONAL = "RM-"
+
+
+# 3. Datos geograficos y efectos del dengue
+# -- Municipios: departamento, % pacientes, altitud (m), nivel_riesgo, factor_dengue
+# Valle del Cauca 60%, Risaralda 28%, Quindío 6% y Caldas 6%
+# Riesgo por altitud: hasta 1.100 m alto (1.0), 1.101-1.600 medio (0.5), más de 1.600 bajo (0.15)
 MUNICIPIOS_CONFIG = {
     # Valle del Cauca (60%)
     "Cartago": ("Valle del Cauca", 0.360, 917, "Alto", 1.0),
@@ -80,9 +120,10 @@ MUNICIPIOS_CONFIG = {
     "Viterbo": ("Caldas", 0.005, 1000, "Alto", 1.0),
 }
 
+# Mapeo municipio -> departamento (capa analítica; la tabla paciente solo guarda el municipio)
+MUNICIPIO_A_DEPARTAMENTO = {m: v[0] for m, v in MUNICIPIOS_CONFIG.items()}
 
-# -- Intensidad epidemica anual de dengue.
-# (2023 media-alta), (2024 alta), (2025 baja-moderada), (2026 alta)
+# Intensidad epidémica anual de dengue: 2023 media-alta, 2024 alta, 2025 baja-moderada, 2026 alta
 INTENSIDAD_DENGUE_ANUAL = {
     2023: 0.70,
     2024: 1.00,
@@ -91,10 +132,9 @@ INTENSIDAD_DENGUE_ANUAL = {
 }
 
 
-
-# 3. Datos demograficos y pacientes cronicos
-# -- Agrupación por rango de edad
-# Incluye la categoria de edad, edad minima y maxima, % de la poblacion, % de genero, % de enfermedad cronica y # promedio de antecedentes medicos. 
+# 4. Datos demograficos y pacientes cronicos
+# -- Grupos de edad: rango, % de pacientes, % hombres, % crónicos y promedio de antecedentes
+# La distribución se cumple a la FECHA_FIN (el generador calcula las fechas de nacimiento).
 GRUPOS_EDAD = {
     "Bebés": {"min": 0, "max": 2, "prob": 0.05, "prob_hombre": 0.51, "prob_cronico": 0.00, "antecedentes_prom": 0.2},
     "Niños": {"min": 3, "max": 11, "prob": 0.10, "prob_hombre": 0.51, "prob_cronico": 0.01, "antecedentes_prom": 0.6},
@@ -103,9 +143,10 @@ GRUPOS_EDAD = {
     "Adultos mayores": {"min": 60, "max": 95, "prob": 0.32, "prob_hombre": 0.45, "prob_cronico": 0.32, "antecedentes_prom": 3.2},
 }
 
-
-# -- Asignador de diagnosticos
-# Incluye el codigo CIE-10 (clasificacion internacional de enfermedades), nombre clinico de la patologia y el peso (frecuencia relativa o prevalencia)
+# -- Enfermedades crónicas: CIE-10, nombre y peso.
+# OJO: "peso" es el % de los pacientes crónicos que tiene esa enfermedad (suma 1,19), NO una probabilidad
+# de un único sorteo. Con la comorbilidad (promedio 1,5), úsalo como prevalencia por paciente
+# o normalízalo antes de sortear sin reemplazo.
 ENFERMEDADES_CRONICAS = [
     {"cie10": "I10", "nombre": "Hipertensión", "peso": 0.45},
     {"cie10": "E11.9", "nombre": "Diabetes tipo 2", "peso": 0.22},
@@ -114,36 +155,44 @@ ENFERMEDADES_CRONICAS = [
     {"cie10": "J45.9", "nombre": "Asma", "peso": 0.12},
     {"cie10": "E03.9", "nombre": "Hipotiroidismo", "peso": 0.08},
     {"cie10": "J44.9", "nombre": "EPOC", "peso": 0.05},
-    {"cie10": "N40", "nombre": "Hiperplasia prostática", "peso": 0.04},   # Solo hombres mayores
+    {"cie10": "N40", "nombre": "Hiperplasia prostática", "peso": 0.04},
     {"cie10": "N18.9", "nombre": "Enfermedad renal crónica", "peso": 0.04},
     {"cie10": "I25.1", "nombre": "Cardiopatía aterosclerótica", "peso": 0.04},
     {"cie10": "I50.9", "nombre": "Insuficiencia cardíaca", "peso": 0.03},
     {"cie10": "M10.9", "nombre": "Gota", "peso": 0.03},
     {"cie10": "F33.9", "nombre": "Depresión recurrente", "peso": 0.03},
-    {"cie10": "M81.0", "nombre": "Osteoporosis", "peso": 0.03},             # Solo mujeres >= 55
+    {"cie10": "M81.0", "nombre": "Osteoporosis", "peso": 0.03},
     {"cie10": "G40.9", "nombre": "Epilepsia", "peso": 0.02},
 ]
 
+# Restricciones por sexo/edad de las crónicas
+RESTRICCIONES_CRONICAS = {
+    "N40": {"sexo": "Masculino", "edad_min": 60},   # "hombres mayores": el umbral de 60 es SUPUESTO
+    "M81.0": {"sexo": "Femenino", "edad_min": 55},
+}
+# Asma con sesgo a jóvenes: multiplicador de peso por grupo (SUPUESTO)
+SESGO_ASMA = {"Niños": 2.0, "Jóvenes": 2.0, "Adultos": 1.0, "Adultos mayores": 0.5}
 
+# Asociaciones entre enfermedades (SUPUESTO: probabilidad de arrastre)
+ASOCIACIONES_CRONICAS = {
+    "metabolicas": ["I10", "E11.9", "E78.5", "E66.9"],  # tienden a aparecer juntas
+    "E11.9": {"arrastra": "N18.9", "prob": 0.20},        # la diabetes arrastra enfermedad renal
+}
 
-# -- Comportamiento de pacientes cronicos
-# Define la cantidad de enfermedades cronicas simultaneas que puede tener un paciente cronico, donde 60% tendra 1, 30% tendra 2 y el 10% tendra 3 al tiempo.
-COMORBILIDAD_CANTIAD = {1: 0.60, 2: 0.30, 3: 0.10}
-
-# Simula que tan adherente es un paciente con su tratamiento
+# -- Comportamiento de pacientes crónicos
+COMORBILIDAD_CANTIDAD = {1: 0.60, 2: 0.30, 3: 0.10}  # 3 = "tres o más"
 ADHERENCIA_CRONICOS = {"adherente": 0.70, "irregular": 0.20, "abandona": 0.10}
-
-
+INTERVALO_CONTROL_DIAS = 90        # control cada ~3 meses
+VARIACION_CONTROL_DIAS = 15        # SUPUESTO: variación del intervalo
+PROB_CONSULTA_CONTROL_CRONICO = 0.55  # ~55% de las consultas de crónicos son controles
 
 # -- Datos biologicos y sociales
-# Asignacion de grupo sanguineo y factor Rh a partir de una distribucion veridica de la población
+# Distribución aproximada (cifras sin verificar según el documento)
 TIPOS_SANGRE = {
     "O+": 0.55, "A+": 0.25, "B+": 0.08, "AB+": 0.02,
     "O-": 0.05, "A-": 0.03, "B-": 0.015, "AB-": 0.005,
 }
 
-
-# Condiciona el estado civil segun la edad del paciente
 ESTADO_CIVIL_POR_GRUPO = {
     "Bebés": {"Soltero": 1.0},
     "Niños": {"Soltero": 1.0},
@@ -152,69 +201,66 @@ ESTADO_CIVIL_POR_GRUPO = {
     "Adultos mayores": {"Casado": 0.40, "Viudo": 0.25, "Unión libre": 0.15, "Separado": 0.10, "Soltero": 0.10},
 }
 
-# Lista simple con ocupaciones generales mas comunes
 OCUPACIONES_GENERALES = [
+    "Estudiante",
     "Empleado",
     "Independiente",
     "Comerciante",
-    "Empresario",
-    "Agricultor / Ganadero",
-    "Estudiante",
-    "Hogar / Ama de casa",
-    "Pensionado / Jubilado",
+    "Agricultor",
+    "Operario de industria",  # por los ingenios de la zona
+    "Ama de casa",           # casi solo mujeres
+    "Pensionado",
     "Desempleado",
-    "Otro"
 ]
-
-
-
-
-
-# 4. Horarios y estacionalidad
-# -- Crecimiento anual y dias de atencion
-# Simula el crecimiento progresivo de la clinica año tras año (2023-2026)
-CONSULTAS_DIARIAS_OBJETIVO = {2023: 120, 2024: 150, 2025: 180, 2026: 210}
-
-# Distribuye el volumen semanal entre lunes y sabdado
-PESOS_DIA_SEMANA = {
-    0: 0.20,  # Lunes
-    1: 0.17,  # Martes
-    2: 0.16,  # Miércoles
-    3: 0.16,  # Jueves
-    4: 0.17,  # Viernes
-    5: 0.14,  # Sábado (7:00 a 13:00)
+OCUPACION_MENOR = {"Bebés": "Menor de edad", "Niños": "Estudiante"}
+# Ocupación dominante por grupo (el resto se reparte entre las demás ocupaciones)
+OCUPACION_DOMINANTE = {
+    "Jóvenes": ("Estudiante", 0.40),
+    "Adultos": ("Empleado", 0.40),
+    "Adultos mayores": ("Pensionado", 0.40),
 }
 
 
-# -- Distribucion horaria 
-# Refleja las horas pico y las caidas de atención
+# 5. Horarios y estacionalidad
+CONSULTAS_DIARIAS_OBJETIVO = {2023: 120, 2024: 150, 2025: 180, 2026: 210}
+
+# Volumen semanal entre lunes y sábado (0 = lunes)
+PESOS_DIA_SEMANA = {0: 0.20, 1: 0.17, 2: 0.16, 3: 0.16, 4: 0.17, 5: 0.14}
+
+# Distribución horaria lunes a viernes
 PESOS_HORA_LV = {
     7: 0.08, 8: 0.12, 9: 0.12, 10: 0.11, 11: 0.10, 12: 0.05,
     13: 0.06, 14: 0.10, 15: 0.10, 16: 0.09, 17: 0.07,
 }
-
-# Concentra toda la atención del sabado debido a su horario de 7 a 1pm
+# SUPUESTO: el documento solo fija que el sábado se atiende de 7:00 a 13:00
 PESOS_HORA_SABADO = {7: 0.14, 8: 0.20, 9: 0.20, 10: 0.18, 11: 0.16, 12: 0.12}
 
-
-# -- Estacionalidad epidemiologica
-# Ajusta los patrones climáticos de la región andina colombiana. Los multiplicadores mayores a 1.0 incrementan la aparición de casos, mientras que los valores inferiores a 1.0 la reducen a lo largo de los doce meses del año.
-
-# Contiene las temporadas de lluvia (marzo-mayo y septiembre-noviembre)
-# Contiene las temporadas secas o de vaciones (enero-febrero y junio_agosto y diciembre)
-ESTACIONALIDAD_TRIMESTRE = {
+# -- Estacionalidad por MES: (respiratorio, digestivo). Supuesto de diseño: lluvias suben lo respiratorio,
+# épocas secas suben lo digestivo. Crónicos y controles = 1.0 siempre.
+ESTACIONALIDAD_MES = {
     1: (0.85, 1.20), 2: (0.85, 1.20), 3: (1.35, 0.85),
     4: (1.35, 0.85), 5: (1.35, 0.85), 6: (0.80, 1.25),
     7: (0.80, 1.25), 8: (0.80, 1.25), 9: (1.30, 0.85),
     10: (1.30, 0.85), 11: (1.30, 0.85), 12: (0.85, 1.20),
 }
 
+# -- Calendario: factor sobre el volumen de consultas
+FACTOR_DICIEMBRE = 0.90
+FACTOR_PRIMERA_SEMANA_ENERO = 0.85  # días 1 a 7 de enero
+
+# Grupos de diagnósticos afectados por estacionalidad
+CIE10_RESPIRATORIOS = {"J00", "J21.9", "J02.9", "J03.9", "J06.9", "J45.9", "J30.4", "J18.9"}
+CIE10_DIGESTIVOS = {"A09.9", "B82.9"}
+
+# -- Duración de consulta (minutos); se combinan con el perfil de cada médico
+DURACION_CONSULTA = {
+    "control_cronico": (15, 20),
+    "primera_consulta": (25, 35),
+    "nino_sano": (20, 25),
+}
 
 
-
-# 5. Clinica: signos vitales, diagnosticos, medicamentos y motimos de consulta
-# -- Signos vitales por rangos de edad
-# Contiene tuplas con los valores minimos y maximos, cada tupla representa la presion arterial sistolica y diastolica, frecuencia cardiaca, peso y talla
+# 6. Clinica: signos vitales, diagnosticos y motivos de consulta
 RANGOS_VITALES = {
     "Bebés": {"pas": None, "pad": None, "fc": (110, 140), "peso": (3, 14), "talla": (50, 90)},
     "Niños": {"pas": (95, 110), "pad": (55, 70), "fc": (80, 110), "peso": (14, 45), "talla": (95, 150)},
@@ -223,19 +269,41 @@ RANGOS_VITALES = {
     "Adultos mayores": {"pas": (125, 155), "pad": (70, 90), "fc": (58, 95), "peso": (50, 90), "talla": (145, 172)},
 }
 
+# Reglas adicionales de signos vitales
+HIPERTENSOS_CONTROLADOS = {"prob": 0.70, "pas": (125, 135), "pas_no_controlada": (150, 170)}
+IMC_OBESIDAD_MIN = 30
+TEMPERATURA_FEBRIL = (37.5, 40.0)
+TEMPERATURA_NORMAL = (36.1, 37.2)
+SATURACION_BAJA = (88, 94)
+SATURACION_NORMAL = (95, 100)
+VARIACION_PESO_ADULTO_KG = 2   # el peso de un adulto varía ~2 kg entre consultas; la talla es fija
 
-# -- Diagnosticos y motivos de consulta
-# Filtra que codigos CIE-10 pueden asignarse segun la edad 
+# Diagnósticos que llevan temperatura febril: fiebre, dengue, faringitis, neumonía, ITU, gastroenteritis
+CIE10_FEBRILES = {"R50.9", "A97.0", "A97.1", "J02.9", "J03.9", "J18.9", "N39.0", "A09.9"}
+# Diagnósticos con saturación baja: asma, EPOC, neumonía
+CIE10_SATURACION_BAJA = {"J45.9", "J44.9", "J18.9"}
+CIE10_DENGUE = {"A97.0", "A97.1"}
+
+# -- Diagnósticos por grupo de edad (filtra los CIE-10 permitidos)
 DIAGNOSTICOS_POR_GRUPO = {
-    "Bebés": ["Z00.1", "J00", "J21.9", "A09.9", "R50.9", "L20.9"],
-    "Niños": ["J02.9", "J03.9", "J06.9", "A09.9", "B82.9", "J45.9", "J30.4"],
-    "Jóvenes": ["J06.9", "N39.0", "Z30.0", "Z34.9", "L70.0", "F41.9", "M54.5", "S93.4"],
+    "Bebés": ["Z00.1", "J00", "J21.9", "A09.9", "R50.9", "L20.9", "J18.9"],
+    "Niños": ["J02.9", "J03.9", "J06.9", "A09.9", "B82.9", "J45.9", "J30.4", "J18.9", "B86"],
+    "Jóvenes": ["J06.9", "N39.0", "Z30.0", "Z34.9", "L70.0", "F41.9", "M54.5", "S93.4", "B86"],
     "Adultos": ["I10", "E11.9", "E78.5", "M54.5", "K29.7", "R51", "N39.0", "E66.9"],
-    "Adultos mayores": ["I10", "E11.9", "E78.5", "M81.0", "N40", "J44.9", "I50.9", "Z76.0"],
+    "Adultos mayores": ["I10", "E11.9", "E78.5", "M81.0", "N40", "J44.9", "I50.9", "Z76.0", "J18.9"]
 }
 
 
-# Traduce cada codigo clinico CIE-10 a tres sintomas conocidos
+# Diccionario nuevo para el peso neumonia y sarna 
+PESOS_ENFERMEDADES_FALTANTES = {
+    "J18.9": 0.2, 
+    "B86": 0.2
+}
+
+# Restricciones por sexo en diagnósticos agudos
+DIAGNOSTICOS_SOLO_MUJERES = {"N39.0", "Z34.9"}  # ITU solo mujeres (jóvenes); control prenatal
+
+# -- Motivos de consulta por CIE-10 (vocabulario controlado)
 MOTIVOS_POR_CIE10 = {
     "Z00.1": ["Control de crecimiento y desarrollo", "Chequeo de niño sano", "Valoración pediátrica de rutina"],
     "J00": ["Congestión nasal y estornudos", "Malestar general y rinorrea", "Cuadro gripal leve"],
@@ -269,23 +337,43 @@ MOTIVOS_POR_CIE10 = {
     "Z76.0": ["Renovación de fórmula médica", "Transcripción de medicamentos", "Entrega de fórmula mensual"],
     "A97.0": ["Fiebre alta y dolor detrás de los ojos", "Dolor articular intenso y fiebre", "Malestar general, brote y fiebre"],
     "A97.1": ["Fiebre, dolor abdominal y decaimiento", "Sospecha de dengue con signos de alarma", "Fiebre alta y dolor retroocular"],
+    # --- NUEVOS (redactados como borrador, revisar): crónicas que no tenían motivo ---
+    "E03.9": ["Control de tiroides", "Revisión de TSH y ajuste de dosis", "Cansancio y seguimiento de hipotiroidismo"],
+    "N18.9": ["Control de función renal", "Seguimiento de enfermedad renal", "Revisión de creatinina y exámenes"],
+    "I25.1": ["Control cardiológico", "Dolor de pecho y seguimiento", "Revisión de enfermedad del corazón"],
+    "M10.9": ["Dolor e inflamación en articulación", "Control de ácido úrico", "Crisis de gota"],
+    "F33.9": ["Control de depresión", "Tristeza persistente y desgano", "Seguimiento de salud mental"],
+    "G40.9": ["Control de epilepsia", "Seguimiento de convulsiones", "Renovación de medicación neurológica"],
+    "J18.9": ["Tos con fiebre y dificultad para respirar", "Dolor de pecho al toser", "Fiebre y malestar respiratorio"],
+    "B86": ["Picazón intensa nocturna", "Lesiones en la piel por sarna", "Rasquiña con brote en manos"],
 }
 
-# Se incluyen algunas expresiones cotidianas como motivo de consulta tanto coloquial como genericos
 MOTIVOS_COLOQUIALES = [
     "Me siento muy maluco del cuerpo", "Vengo por un dolorcito que no se quita",
     "Amanecí con mucho desaliento", "Tengo un fastidio en el pecho",
-    "Me está molestando mucho el estómago", "Vengo a que me miren unos exámenes", "Vengo a que me formule unos medicamentos"
+    "Me está molestando mucho el estómago", "Vengo a que me miren unos exámenes",
+    "Vengo a que me formule unos medicamentos",
 ]
 MOTIVOS_GENERICOS = ["Control", "Chequeo", "Revisión médica", "Consulta general"]
+PROB_MOTIVO_COLOQUIAL = 0.20
+PROB_MOTIVO_GENERICO = 0.10
 
 
+# 7. Antecedentes
+TOTAL_ANTECEDENTES_APROX = 65000
+TIPOS_ANTECEDENTE = {"Médico": 0.45, "Quirúrgico": 0.20, "Alérgico": 0.15, "Familiar": 0.20}
+PROB_ANTECEDENTE_PRIMERA_CONSULTA = 0.70   # el resto se registra en consultas posteriores
+PROB_PACIENTE_ALERGICO = 0.08
+ALERGENOS = ["Penicilina", "AINE", "Polvo", "Mariscos"]
+SOLO_MUJERES_ANTECEDENTES = ["Cesárea", "Histerectomía"]
 
-# -- Formulacion de medicamentos y seguridad clinica
-# Agrupa los farmacos por categoria para recetar tratamiento coherentes con el diagnostico
+
+# 8. Medicamentos y seguridad clinica
+# NOTA: los nombres deben coincidir EXACTAMENTE con el catálogo de 100 medicamentos (catalogos/medicamentos.csv).
 MAPEO_MEDICAMENTOS = {
     "hipertension": ["Losartán", "Amlodipino", "Enalapril", "Hidroclorotiazida", "Losartán + Hidroclorotiazida", "Atenolol", "Metoprolol"],
-    "diabetes": ["Metformina", "Glibenclamida", "Glimepirida", "Sitagliptina", "Empagliflozina", "Insulina"],
+    "diabetes": ["Metformina", "Glibenclamida", "Glimepirida", "Sitagliptina", "Empagliflozina"],
+    "diabetes_avanzada": ["Insulina"],  # solo casos más avanzados
     "dislipidemia": ["Atorvastatina", "Simvastatina"],
     "asma_epoc": ["Salbutamol", "Budesonida", "Montelukast", "Ipratropio", "Salmeterol + Fluticasona"],
     "resfriado": ["Acetaminofén", "Loratadina", "Clorfeniramina", "Dextrometorfano", "Ambroxol"],
@@ -295,40 +383,84 @@ MAPEO_MEDICAMENTOS = {
     "lumbalgia": ["Ibuprofeno", "Naproxeno", "Diclofenaco", "Ciclobenzaprina"],
     "dengue_fiebre": ["Acetaminofén"],
     "parasitosis": ["Albendazol", "Ivermectina"],
-    "ansiedad_depresion": ["Sertralina", "Fluoxetina", "Amitriptilina", "Alprazolam", "Clonazepam"],
+    "ansiedad_depresion": ["Sertralina", "Fluoxetina", "Amitriptilina"],
     "anemia": ["Sulfato ferroso", "Ácido fólico", "Cianocobalamina", "Colecalciferol"],
 }
 
+# Reglas probabilísticas (no caben en el diccionario)
+PROB_AMOXICILINA_RESFRIADO = 0.125          # 10 a 15% de resfriado/infección respiratoria
+MEDS_AMOXICILINA = ["Amoxicilina"]
+PROB_BENZODIACEPINA_ANSIEDAD = 0.08         # "menos del 10%"
+MEDS_BENZODIACEPINAS = ["Alprazolam", "Clonazepam"]
+PROB_INSULINA_DIABETES_AVANZADA = 0.15      # SUPUESTO: proporción de diabéticos "avanzados"
 
-# Define cuantos medicamentos se incluyen dentro de una misma formula medica. 
-# Donde el 45% lleva 1, el 35% lleva 2, el 15% lleva 3 y el 5% lleva 4.
-CANTIDAD_MEDS_RECETA = {1: 0.45, 2: 0.35, 3: 0.15, 4: 0.05}
+# Diagnóstico CIE-10 -> categoría de MAPEO_MEDICAMENTOS (solo los que el documento define)
+CIE10_A_CATEGORIA_MED = {
+    "I10": "hipertension", "E11.9": "diabetes", "E78.5": "dislipidemia",
+    "J45.9": "asma_epoc", "J44.9": "asma_epoc",
+    "J00": "resfriado", "J06.9": "resfriado",
+    "J02.9": "faringitis_neumonia", "J03.9": "faringitis_neumonia", "J18.9": "faringitis_neumonia",
+    "N39.0": "itu", "K29.7": "gastritis", "M54.5": "lumbalgia",
+    "R50.9": "dengue_fiebre", "A97.0": "dengue_fiebre", "A97.1": "dengue_fiebre",
+    "B82.9": "parasitosis", "B86": "parasitosis",
+    "F41.9": "ansiedad_depresion", "F33.9": "ansiedad_depresion",
+}
+# PENDIENTE (el documento no define medicamentos): E03.9, N18.9, I25.1, I50.9, M10.9, M81.0, G40.9, N40,
+# E66.9, J21.9, J30.4, L20.9, L70.0, A09.9, R51, S93.4, Z30.0 (anticonceptivos), Z34.9 (prenatal), Z00.1, Z76.0.
 
+# Medicamentos por receta, el promedio real es de 1,8. 
+CANTIDAD_MEDS_RECETA = {1: 0.45, 2: 0.35, 3: 0.15, 4: 0.05}  # 4 = "4 o más"
 
-# Listas negras de seguridad clínica
-# Funcionan como filtros de seguridad para bloquear ciertos medicamentos si el paciente tiene alergias registradas, esta embarazada o tiene dengue
+# Listas negras de seguridad clínica. Comparar con substring en minúscula (ver utils.contiene_alguno).
 AINES_PROHIBIDOS = ["ibuprofeno", "diclofenaco", "naproxeno", "aspirina", "ácido acetilsalicílico", "meloxicam", "ketoprofeno"]
 PENICILINAS_PROHIBIDAS = ["amoxicilina", "penicilina", "dicloxacilina", "ampicilina"]
 ESTATINAS_PROHIBIDAS = ["atorvastatina", "simvastatina", "rosuvastatina", "lovastatina"]
+OTROS_PROHIBIDOS_NINOS = ["tramadol"]
+ANTICONCEPTIVOS_EDAD_MIN = 12   # solo mujeres de 12 años o más
+# Reglas: dengue -> sin AINES; alérgico a penicilina -> sin PENICILINAS; alérgico a AINE -> sin AINES;
+# niños (< 12) -> sin estatinas ni tramadol; gestantes (Z34.9) -> sin ibuprofeno.
 
 
-
-
-
-# 6. Auditoria
-# -- Datos tecnicos de auditoria que definen la distribucion de navegadores y so desde donde el personal pmedico o administrativo accede al software clinico
+# 9. Auditoria
 DISPOSITIVOS_AUDITORIA = {
-    "Chrome / Windows": 0.80,
-    "Edge / Windows": 0.10,
-    "Chrome / Android": 0.05,
+    "Chrome / Windows": 0.70,
+    "Edge / Windows": 0.15,
+    "Chrome / Android": 0.10,
     "Safari / macOS": 0.05,
+}
+IP_RED_INTERNA_PREFIJO = "192.168.10."   # SUPUESTO: red interna de la clínica
+
+ACCIONES_POR_CONSULTA = (2, 3)           # consultar paciente + crear consulta (+ editar/imprimir/exportar)
+TASA_FALLO_GENERAL = (0.03, 0.05)
+TASA_FALLO_LOGIN = 0.08
+FALLOS_TIPO = ["contraseña errónea (login)", "documento duplicado (crear paciente)", "error al exportar/imprimir"]
+
+INCIDENTE_FALLOS = {
+    "fechas": (date(2025, 3, 17), date(2025, 3, 18)),  # CONFIRMADO
+    "tasa_fallo": 0.15,
+}
+
+# Horario: médicos lunes-sábado, administradores lunes-viernes. Sin actividad de 19:00 a 6:00 (salvo anómalo).
+# SUPUESTO: pesos para logins y acciones de administradores (las acciones de consulta usan la hora de la consulta)
+PESOS_HORA_AUDITORIA = {
+    6: 0.02, 7: 0.06, 8: 0.12, 9: 0.12, 10: 0.12, 11: 0.11, 12: 0.05,
+    13: 0.06, 14: 0.11, 15: 0.11, 16: 0.07, 17: 0.04, 18: 0.01,
+}
+
+# Usuario anómalo: médico activo, ~3 semanas de septiembre de 2026
+USUARIO_ANOMALO = {
+    "fecha_inicio": date(2026, 9, 7),   
+    "fecha_fin": date(2026, 9, 27),      
+    "acciones": 600,
+    "hora_min": 0,
+    "hora_max": 5,
+    "ip": "203.0.113.45",                # rango reservado para documentación
+    "dispositivo": "Firefox / Linux",    
+    "acciones_permitidas": ["consultar paciente", "exportar historia"],  # nunca crea consultas
 }
 
 
-
-# 7. Generacion de datos Colombianos
-# Incluye nombres y apellidos segun genero mas comunes del pais para los pacientes y personal medico y administrativo
-
+# 10. Generacion de datos Colombianos
 NOMBRES_MASCULINOS = [
     "Carlos", "Andrés", "Juan", "José", "Luis", "Jorge", "Diego", "Camilo",
     "Sebastián", "Alejandro", "David", "Daniel", "Miguel", "Santiago", "Nicolás",
@@ -336,7 +468,7 @@ NOMBRES_MASCULINOS = [
     "Óscar", "Héctor", "Jhon", "Jairo", "William", "Wilson", "Nelson", "Álvaro",
     "Gustavo", "Eduardo", "Germán", "Fabio", "Rubén", "Iván", "Cristian",
     "Brayan", "Kevin", "Esteban", "Manuel", "Pedro", "Rafael", "Sergio",
-    "Alexander", "Hernán", "Darío", "Ramiro", "César", "Edgar"
+    "Alexander", "Hernán", "Darío", "Ramiro", "César", "Edgar",
 ]
 
 NOMBRES_FEMENINOS = [
@@ -346,7 +478,7 @@ NOMBRES_FEMENINOS = [
     "Claudia", "Patricia", "Mónica", "Martha", "Luz", "Gloria", "Yolanda",
     "Liliana", "Adriana", "Beatriz", "Esperanza", "Nubia", "Blanca", "Rosa",
     "Carmen", "Teresa", "Olga", "Nildelly", "Ángela", "Paola", "Tatiana",
-    "Jessica", "Leidy", "Yulieth", "Marisol", "Rocío", "Obdilia", "Amparo"
+    "Jessica", "Leidy", "Yulieth", "Marisol", "Rocío", "Obdilia", "Amparo",
 ]
 
 APELLIDOS_COLOMBIANOS = [
@@ -360,5 +492,44 @@ APELLIDOS_COLOMBIANOS = [
     "Londoño", "Tabares", "Marín", "Gil", "Zapata", "Cárdenas", "Molina",
     "Reyes", "Pineda", "Trujillo", "Gallego", "Velásquez", "Soto", "Naranjo",
     "Herrera", "Acosta", "Medina", "Aguilar", "Mendoza", "Castillo", "Peña",
-    "Cruz", "Ríos", "Parra", "Cortés", "Guerrero", "Cano", "Becerra", "Hoyos", "Patiño"
+    "Cruz", "Ríos", "Parra", "Cortés", "Guerrero", "Cano", "Becerra", "Hoyos", "Patiño",
 ]
+
+
+# 11. Validación de coherencia de la configuración
+def _suma_ok(nombre, valores, objetivo=1.0, tol=1e-6):
+    total = sum(valores)
+    assert abs(total - objetivo) < tol, f"{nombre} suma {total}, se esperaba {objetivo}"
+
+
+def validar_config():
+    _suma_ok("municipios", [v[1] for v in MUNICIPIOS_CONFIG.values()])
+    _suma_ok("grupos de edad", [g["prob"] for g in GRUPOS_EDAD.values()])
+    _suma_ok("pesos día semana", PESOS_DIA_SEMANA.values())
+    _suma_ok("horas L-V", PESOS_HORA_LV.values())
+    _suma_ok("horas sábado", PESOS_HORA_SABADO.values())
+    _suma_ok("horas auditoría", PESOS_HORA_AUDITORIA.values())
+    _suma_ok("comorbilidad", COMORBILIDAD_CANTIDAD.values())
+    _suma_ok("adherencia", ADHERENCIA_CRONICOS.values())
+    _suma_ok("tipos de sangre", TIPOS_SANGRE.values())
+    _suma_ok("dispositivos", DISPOSITIVOS_AUDITORIA.values())
+    _suma_ok("tipos de antecedente", TIPOS_ANTECEDENTE.values())
+    _suma_ok("meds por receta", CANTIDAD_MEDS_RECETA.values())
+    for g, d in ESTADO_CIVIL_POR_GRUPO.items():
+        _suma_ok(f"estado civil {g}", d.values())
+    # % hombres global ≈ 48 %
+    hombres = sum(g["prob"] * g["prob_hombre"] for g in GRUPOS_EDAD.values())
+    assert abs(hombres - 0.48) < 0.005, f"% hombres = {hombres:.3f}"
+    # Personal
+    activos = MEDICOS_INICIALES
+    for anio, d in MEDICOS_POR_ANIO.items():
+        activos += d["altas"] - d["bajas"]
+        assert activos == d["activos_cierre"], f"Médicos activos {anio}: {activos} != {d['activos_cierre']}"
+    assert MEDICOS_INICIALES + sum(d["altas"] for d in MEDICOS_POR_ANIO.values()) == TOTAL_MEDICOS
+    # Todo CIE-10 usado en diagnósticos debe tener motivo
+    usados = {c for lst in DIAGNOSTICOS_POR_GRUPO.values() for c in lst} | {e["cie10"] for e in ENFERMEDADES_CRONICAS}
+    faltan = usados - set(MOTIVOS_POR_CIE10)
+    assert not faltan, f"CIE-10 sin motivos: {faltan}"
+
+
+validar_config()

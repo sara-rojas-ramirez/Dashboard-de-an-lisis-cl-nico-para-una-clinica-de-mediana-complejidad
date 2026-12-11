@@ -1,0 +1,101 @@
+id_enfermedad,codigo_cie10,nombre,descripcion,es_cronica,estado
+1,A09.0,Gastroenteritis infecciosa,"Otra gastroenteritis y colitis de origen infeccioso, y las no especificadas",false,true
+2,A09.9,Gastroenteritis de origen no especificado,Gastroenteritis y colitis de origen no especificado,false,true
+3,A92.0,Chikungunya,Enfermedad por virus del chikungunya,false,true
+4,A92.5,Zika,Enfermedad por virus del Zika,false,true
+5,A97.0,Dengue sin signos de alarma,Dengue sin signos de alarma,false,true
+6,A97.1,Dengue con signos de alarma,Dengue con signos de alarma,false,true
+7,A97.2,Dengue grave,Dengue grave,false,true
+8,A97.9,Dengue no especificado,"Dengue, sin otra especificación",false,true
+9,B01.9,Varicela,Varicela sin complicaciones,false,true
+10,B02.9,Herpes zóster,Herpes zóster sin complicaciones,false,true
+11,B34.9,Infección viral,"Infección viral, no especificada",false,true
+12,B35.9,Dermatofitosis (tiña),"Dermatofitosis, no especificada",false,true
+13,B36.0,Pitiriasis versicolor,Pitiriasis versicolor,false,true
+14,B37.3,Candidiasis vulvovaginal,Candidiasis de la vulva y de la vagina,false,true
+15,B82.9,Parasitosis intestinal,"Parasitosis intestinal, sin otra especificación",false,true
+16,B86,Escabiosis (sarna),Escabiosis,false,true
+17,U07.1,COVID-19,"COVID-19, virus identificado",false,true
+18,D50.9,Anemia por deficiencia de hierro,"Anemia por deficiencia de hierro, sin otra especificación",false,true
+19,D64.9,Anemia no especificada,"Anemia, no especificada",false,true
+20,E03.9,Hipotiroidismo,"Hipotiroidismo, no especificado",true,true
+21,E11.9,Diabetes mellitus tipo 2,Diabetes mellitus tipo 2 sin complicaciones,true,true
+22,E55.9,Deficiencia de vitamina D,"Deficiencia de vitamina D, no especificada",false,true
+23,E66.9,Obesidad,"Obesidad, no especificada",true,true
+24,E78.5,Dislipidemia,"Hiperlipidemia, no especificada",true,true
+25,F32.9,Episodio depresivo,"Episodio depresivo, no especificado",false,true
+26,F33.9,Trastorno depresivo recurrente,"Trastorno depresivo recurrente, no especificado",true,true
+27,F41.2,Trastorno mixto ansioso-depresivo,Trastorno mixto de ansiedad y depresión,false,true
+28,F41.9,Trastorno de ansiedad,"Trastorno de ansiedad, no especificado",false,true
+29,G40.9,Epilepsia,"Epilepsia, tipo no especificado",true,true
+30,G43.9,Migraña,"Migraña, no especificada",false,true
+31,G47.0,Insomnio,Trastornos del inicio y del mantenimiento del sueño [insomnios],false,true
+32,H10.9,Conjuntivitis,"Conjuntivitis, no especificada",false,true
+33,H52.1,Miopía,Miopía,false,true
+34,H52.4,Presbicia,Presbicia,false,true
+35,H61.2,Cerumen impactado,Cerumen impactado,false,true
+36,H66.9,Otitis media,"Otitis media, no especificada",false,true
+37,I10,Hipertensión arterial esencial,Hipertensión esencial (primaria),true,true
+38,I25.1,Enfermedad aterosclerótica del corazón,Enfermedad aterosclerótica del corazón,true,true
+39,I50.9,Insuficiencia cardíaca,"Insuficiencia cardíaca, no especificada",true,true
+40,I83.9,Várices en miembros inferiores,Venas varicosas de los miembros inferiores sin úlcera ni inflamación,false,true
+41,J00,Resfriado común,Rinofaringitis aguda [resfriado común],false,true
+42,J01.9,Sinusitis aguda,"Sinusitis aguda, no especificada",false,true
+43,J02.0,Faringitis estreptocócica,Faringitis estreptocócica,false,true
+44,J02.9,Faringitis aguda,"Faringitis aguda, no especificada",false,true
+45,J03.9,Amigdalitis aguda,"Amigdalitis aguda, no especificada",false,true
+46,J06.9,Infección respiratoria aguda superior,"Infección aguda de las vías respiratorias superiores, no especificada",false,true
+47,J18.9,Neumonía,"Neumonía, no especificada",false,true
+48,J20.9,Bronquitis aguda,"Bronquitis aguda, no especificada",false,true
+49,J21.9,Bronquiolitis aguda,"Bronquiolitis aguda, no especificada",false,true
+50,J30.4,Rinitis alérgica,"Rinitis alérgica, no especificada",false,true
+51,J40,Bronquitis no especificada,"Bronquitis, no especificada como aguda o crónica",false,true
+52,J44.9,EPOC,"Enfermedad pulmonar obstructiva crónica, no especificada",true,true
+53,J45.9,Asma,"Asma, no especificada",true,true
+54,K21.9,Reflujo gastroesofágico,Enfermedad del reflujo gastroesofágico sin esofagitis,false,true
+55,K29.7,Gastritis,"Gastritis, no especificada",false,true
+56,K30,Dispepsia funcional,Dispepsia funcional,false,true
+57,K52.9,Gastroenteritis y colitis no infecciosa,"Gastroenteritis y colitis no infecciosas, sin otra especificación",false,true
+58,K58.8,Síndrome de intestino irritable,Otro síndrome del intestino irritable y el no especificado,false,true
+59,K59.0,Estreñimiento,Estreñimiento,false,true
+60,K59.1,Diarrea funcional,Diarrea funcional,false,true
+61,K64.9,Hemorroides,"Hemorroides, no especificadas",false,true
+62,K76.0,Hígado graso,"Hígado graso, no clasificado en otra parte",false,true
+63,L08.9,Infección local de la piel,"Infección local de la piel y del tejido subcutáneo, no especificada",false,true
+64,L20.9,Dermatitis atópica,"Dermatitis atópica, no especificada",false,true
+65,L30.9,Dermatitis,"Dermatitis, no especificada",false,true
+66,L50.9,Urticaria,"Urticaria, no especificada",false,true
+67,L70.0,Acné vulgar,Acné vulgar,false,true
+68,M10.9,Gota,"Gota, no especificada",true,true
+69,M25.5,Dolor articular,Dolor en articulación,false,true
+70,M54.2,Cervicalgia,Cervicalgia,false,true
+71,M54.4,Lumbago con ciática,Lumbago con ciática,false,true
+72,M54.5,Lumbalgia,Dolor lumbar bajo,false,true
+73,M79.1,Mialgia,Mialgia,false,true
+74,M81.0,Osteoporosis posmenopáusica,Osteoporosis posmenopáusica,true,true
+75,N18.9,Enfermedad renal crónica,"Enfermedad renal crónica, no especificada",true,true
+76,N23,Cólico renal,"Cólico renal, no especificado",false,true
+77,N30.0,Cistitis aguda,Cistitis aguda,false,true
+78,N39.0,Infección de vías urinarias,"Infección de vías urinarias, sitio no especificado",false,true
+79,N40,Hiperplasia prostática,Hiperplasia de la próstata,true,true
+80,N76.0,Vaginitis aguda,Vaginitis aguda,false,true
+81,N92.6,Menstruación irregular,"Menstruación irregular, no especificada",false,true
+82,N94.6,Dismenorrea,"Dismenorrea, no especificada",false,true
+83,R05,Tos,Tos,false,true
+84,R06.0,Disnea,Disnea,false,true
+85,R07.0,Dolor de garganta,Dolor de garganta,false,true
+86,R07.4,Dolor torácico,"Dolor en el pecho, no especificado",false,true
+87,R10.4,Dolor abdominal,Otros dolores abdominales y los no especificados,false,true
+88,R11,Náuseas y vómito,Náusea y vómito,false,true
+89,R21,Exantema inespecífico,Erupción cutánea y otras erupciones cutáneas no específicas,false,true
+90,R42,Mareo,Mareo y desvanecimiento,false,true
+91,R50.9,Fiebre (síndrome febril),"Fiebre, no especificada",false,true
+92,R51,Cefalea,Cefalea,false,true
+93,R53,Malestar y fatiga,Malestar y fatiga,false,true
+94,S93.4,Esguince de tobillo,Esguinces y torceduras del tobillo,false,true
+95,T78.4,Alergia no especificada,"Alergia, no especificada",false,true
+96,Z00.0,Examen médico general,Examen médico general,false,true
+97,Z00.1,Control de niño sano,Examen de rutina del niño,false,true
+98,Z30.0,Consejería anticonceptiva,Consejo y asesoramiento general sobre anticoncepción,false,true
+99,Z34.9,Control prenatal,"Supervisión de embarazo normal, no especificado",false,true
+100,Z76.0,Renovación de fórmula,Emisión de prescripción repetida,false,true

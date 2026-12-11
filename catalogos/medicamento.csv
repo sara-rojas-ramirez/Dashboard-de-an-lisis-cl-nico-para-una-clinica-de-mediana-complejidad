@@ -1,0 +1,101 @@
+id_medicamento,codigo_atc,nombre_comercial,principio_activo,presentacion,concentracion,via_administracion,estado
+1,N02BE01,Acetamax,Acetaminofén,Tableta,500 mg,Oral,true
+2,M01AE01,Ibuprolen,Ibuprofeno,Tableta,400 mg,Oral,true
+3,M01AE02,Naprovia,Naproxeno,Tableta,500 mg,Oral,true
+4,M01AB05,Diclofar,Diclofenaco,Tableta,50 mg,Oral,true
+5,N02BB02,Dipirax,Dipirona,Tableta,500 mg,Oral,true
+6,M01AB15,Ketorix,Ketorolaco,Tableta,10 mg,Oral,true
+7,M01AH01,Celexor,Celecoxib,Cápsula,200 mg,Oral,true
+8,N02AX02,Tramaxel,Tramadol,Cápsula,50 mg,Oral,true
+9,M01AC06,Meloxir,Meloxicam,Tableta,15 mg,Oral,true
+10,A03BB01,Hiosplen,Hioscina butilbromuro,Tableta,10 mg,Oral,true
+11,A02BC01,Omeprol,Omeprazol,Cápsula,20 mg,Oral,true
+12,A02BC05,Esomera,Esomeprazol,Tableta,40 mg,Oral,true
+13,A02BA03,Famotil,Famotidina,Tableta,20 mg,Oral,true
+14,A02AD01,Alumagel,Hidróxido de aluminio y magnesio,Suspensión oral,200 mg/200 mg por 5 mL,Oral,true
+15,A03FA01,Metoclor,Metoclopramida,Tableta,10 mg,Oral,true
+16,A03FA03,Domperal,Domperidona,Tableta,10 mg,Oral,true
+17,A07DA03,Loperil,Loperamida,Cápsula,2 mg,Oral,true
+18,A06AD11,Lactulen,Lactulosa,Jarabe,667 mg/mL,Oral,true
+19,A06AB02,Bisacol,Bisacodilo,Tableta,5 mg,Oral,true
+20,A04AA01,Ondansil,Ondansetrón,Tableta,8 mg,Oral,true
+21,A03AX13,Simetrex,Simeticona,Tableta masticable,80 mg,Oral,true
+22,P01AB01,Metronal,Metronidazol,Tableta,500 mg,Oral,true
+23,P02CA03,Albenor,Albendazol,Tableta,400 mg,Oral,true
+24,P02CF01,Ivermex,Ivermectina,Tableta,6 mg,Oral,true
+25,J01CA04,Amoxilar,Amoxicilina,Cápsula,500 mg,Oral,true
+26,J01CR02,Clavumox,Amoxicilina + ácido clavulánico,Tableta,875 mg/125 mg,Oral,true
+27,J01FA10,Azitrex,Azitromicina,Tableta,500 mg,Oral,true
+28,J01DB01,Cefalix,Cefalexina,Cápsula,500 mg,Oral,true
+29,J01MA02,Ciprofin,Ciprofloxacino,Tableta,500 mg,Oral,true
+30,J01FA09,Claritor,Claritromicina,Tableta,500 mg,Oral,true
+31,J01AA02,Doxival,Doxiciclina,Cápsula,100 mg,Oral,true
+32,J01EE01,Trimesul,Trimetoprima + sulfametoxazol,Tableta,160 mg/800 mg,Oral,true
+33,J01XE01,Nitrofur,Nitrofurantoína,Cápsula,100 mg,Oral,true
+34,J01CE08,Benzatil,Bencilpenicilina benzatínica,Polvo para suspensión inyectable,1.200.000 UI,Intramuscular,true
+35,J01CF01,Dicloxar,Dicloxacilina,Cápsula,500 mg,Oral,true
+36,J01FF01,Clindavit,Clindamicina,Cápsula,300 mg,Oral,true
+37,J01MA12,Levoflex,Levofloxacino,Tableta,500 mg,Oral,true
+38,J02AC01,Flucomed,Fluconazol,Cápsula,150 mg,Oral,true
+39,J05AB01,Aciclor,Aciclovir,Tableta,400 mg,Oral,true
+40,R06AX13,Loratex,Loratadina,Tableta,10 mg,Oral,true
+41,R06AE07,Cetiral,Cetirizina,Tableta,10 mg,Oral,true
+42,R06AB04,Clorfen,Clorfeniramina,Tableta,4 mg,Oral,true
+43,R06AX27,Desloral,Desloratadina,Tableta,5 mg,Oral,true
+44,R03AC02,Salbutral,Salbutamol,Inhalador de dosis medida,100 mcg/dosis,Inhalatoria,true
+45,R03BA02,Budesol,Budesonida,Inhalador de dosis medida,200 mcg/dosis,Inhalatoria,true
+46,R03BB01,Ipratrol,Ipratropio bromuro,Inhalador de dosis medida,20 mcg/dosis,Inhalatoria,true
+47,R03DC03,Montelar,Montelukast,Tableta masticable,10 mg,Oral,true
+48,R05CB06,Ambrosil,Ambroxol,Jarabe,15 mg/5 mL,Oral,true
+49,R05CB01,Acetilex,Acetilcisteína,Sobre granulado,600 mg,Oral,true
+50,R05DA09,Dextrotos,Dextrometorfano,Jarabe,15 mg/5 mL,Oral,true
+51,R03AK06,Salfluter,Salmeterol + fluticasona,Inhalador de dosis medida,25 mcg/125 mcg por dosis,Inhalatoria,true
+52,R01AD09,Mometral,Mometasona,Spray nasal,50 mcg/dosis,Nasal,true
+53,H02AB07,Predniral,Prednisona,Tableta,20 mg,Oral,true
+54,H02AB02,Dexalor,Dexametasona,Tableta,4 mg,Oral,true
+55,C09CA01,Losarval,Losartán,Tableta,50 mg,Oral,true
+56,C09AA02,Enalpril,Enalapril,Tableta,20 mg,Oral,true
+57,C08CA01,Amlodix,Amlodipino,Tableta,5 mg,Oral,true
+58,C03AA03,Hidrozid,Hidroclorotiazida,Tableta,25 mg,Oral,true
+59,C03CA01,Furosen,Furosemida,Tableta,40 mg,Oral,true
+60,C07AB03,Atenorex,Atenolol,Tableta,50 mg,Oral,true
+61,C07AB02,Metoprex,Metoprolol,Tableta,50 mg,Oral,true
+62,C10AA05,Atorvex,Atorvastatina,Tableta,40 mg,Oral,true
+63,C10AA01,Simvaral,Simvastatina,Tableta,20 mg,Oral,true
+64,B01AC06,Asalvin,Ácido acetilsalicílico,Tableta,100 mg,Oral,true
+65,B01AC04,Clopidex,Clopidogrel,Tableta,75 mg,Oral,true
+66,C03DA01,Espirolac,Espironolactona,Tableta,25 mg,Oral,true
+67,C09DA01,Losarzid,Losartán + hidroclorotiazida,Tableta,"50 mg/12,5 mg",Oral,true
+68,A10BA02,Metforal,Metformina,Tableta,850 mg,Oral,true
+69,A10BB01,Glibenor,Glibenclamida,Tableta,5 mg,Oral,true
+70,A10BB12,Glimeral,Glimepirida,Tableta,2 mg,Oral,true
+71,A10AC01,Insulan N,Insulina humana isófana (NPH),Suspensión inyectable,100 UI/mL,Subcutánea,true
+72,A10AB01,Insulan R,Insulina humana (cristalina),Solución inyectable,100 UI/mL,Subcutánea,true
+73,A10AE04,Glargival,Insulina glargina,Solución inyectable,100 UI/mL,Subcutánea,true
+74,A10BH01,Sitagral,Sitagliptina,Tableta,100 mg,Oral,true
+75,A10BK03,Empaglex,Empagliflozina,Tableta,10 mg,Oral,true
+76,H03AA01,Levotirex,Levotiroxina,Tableta,100 mcg,Oral,true
+77,M05BA04,Alendrol,Ácido alendrónico,Tableta,70 mg,Oral,true
+78,A11CC05,Colecalvit,Colecalciferol,Gotas orales,400 UI/gota,Oral,true
+79,A12AA04,Calcival,Carbonato de calcio,Tableta,600 mg,Oral,true
+80,B03AA07,Ferrosal,Sulfato ferroso,Tableta,300 mg,Oral,true
+81,B03BB01,Folicor,Ácido fólico,Tableta,1 mg,Oral,true
+82,B03BA01,Cobalin,Cianocobalamina,Solución inyectable,1000 mcg/mL,Intramuscular,true
+83,N06AB06,Sertral,Sertralina,Tableta,50 mg,Oral,true
+84,N06AB03,Fluoxal,Fluoxetina,Cápsula,20 mg,Oral,true
+85,N06AA09,Amitril,Amitriptilina,Tableta,25 mg,Oral,true
+86,N05BA12,Alprazen,Alprazolam,Tableta,"0,5 mg",Oral,true
+87,N03AE01,Clonazil,Clonazepam,Tableta,2 mg,Oral,true
+88,N05BA01,Diazepal,Diazepam,Tableta,10 mg,Oral,true
+89,N03AF01,Carbamex,Carbamazepina,Tableta,200 mg,Oral,true
+90,N03AG01,Valproxil,Ácido valproico,Tableta,250 mg,Oral,true
+91,N03AX12,Gabapen,Gabapentina,Cápsula,300 mg,Oral,true
+92,N05BB01,Hidroxil,Hidroxicina,Tableta,25 mg,Oral,true
+93,M03BX08,Ciclobenx,Ciclobenzaprina,Tableta,10 mg,Oral,true
+94,M04AA01,Alopural,Alopurinol,Tableta,300 mg,Oral,true
+95,M04AC01,Colcival,Colchicina,Tableta,"0,5 mg",Oral,true
+96,G03AA07,Levoetinil,Levonorgestrel + etinilestradiol,Tableta,"0,15 mg/0,03 mg",Oral,true
+97,G03AC06,Medroxal,Medroxiprogesterona,Suspensión inyectable,150 mg/mL,Intramuscular,true
+98,D07AA02,Hidrocort,Hidrocortisona,Crema,1 %,Tópica,true
+99,D01AC01,Clotrimax,Clotrimazol,Crema,1 %,Tópica,true
+100,G04CA02,Tamsural,Tamsulosina,Cápsula de liberación prolongada,"0,4 mg",Oral,true
